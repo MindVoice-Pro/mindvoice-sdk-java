@@ -1,0 +1,130 @@
+# Публичные имена методов и краткие описания соответствуют Go SDK.
+GetWorkspaces:
+  name: listWorkspaces
+  summary: Возвращает пространства, доступные ключу Workspace.
+GetWorkspacesWorkspaceIdOverview:
+  name: getWorkspaceOverview
+  summary: Возвращает общие сведения о пространстве.
+PostWorkspacesWorkspaceIdRecordings:
+  name: uploadRecording
+  summary: Загружает аудиофайл в пространство.
+GetWorkspacesWorkspaceIdRecordings:
+  name: listRecordings
+  summary: Возвращает страницу аудиозаписей.
+PostWorkspacesWorkspaceIdRecordingsImport:
+  name: importRecording
+  summary: Ставит импорт аудиозаписи по внешней ссылке в очередь.
+PostWorkspacesWorkspaceIdRecordingsRecordingIdImportRetry:
+  name: retryRecordingImport
+  summary: Ставит повторную попытку импорта аудиозаписи в очередь.
+GetWorkspacesWorkspaceIdRecordingsRecordingId:
+  name: getRecording
+  summary: Возвращает аудиозапись по идентификатору.
+PatchWorkspacesWorkspaceIdRecordingsRecordingId:
+  name: updateRecording
+  summary: Изменяет пользовательские поля аудиозаписи по маске.
+DeleteWorkspacesWorkspaceIdRecordingsRecordingId:
+  name: deleteRecording
+  summary: Удаляет аудиозапись.
+AnnulWorkspacesWorkspaceIdRecordingsRecordingId:
+  name: annulRecording
+  summary: Аннулирует аудиозапись.
+GetWorkspacesWorkspaceIdRecordingsRecordingIdDownload:
+  name: downloadRecording
+  summary: Возвращает поток исходного аудио.
+PostWorkspacesWorkspaceIdRecordingsRecordingIdAudioAnalysisRetry:
+  name: retryRecordingAudioAnalysis
+  summary: Ставит повторный технический анализ аудиофайла в очередь.
+GetWorkspacesWorkspaceIdTranscriptionScenarios:
+  name: listTranscriptionScenarios
+  summary: Возвращает страницу сценариев транскрибации.
+GetWorkspacesWorkspaceIdTranscriptionScenariosScenarioId:
+  name: getTranscriptionScenario
+  summary: Возвращает сценарий транскрибации.
+PostWorkspacesWorkspaceIdTranscriptionScenariosScenarioIdActivation:
+  name: setTranscriptionScenarioActive
+  summary: Устанавливает состояние активности сценария транскрибации.
+PostWorkspacesWorkspaceIdTranscriptionScenariosScenarioIdExecutions:
+  name: startTranscriptionScenarioExecution
+  summary: Запускает обработку записей по сценарию транскрибации.
+GetWorkspacesWorkspaceIdTranscriptionScenariosScenarioIdExecutions:
+  name: listTranscriptionScenarioExecutions
+  summary: Возвращает страницу запусков сценария транскрибации.
+PostWorkspacesWorkspaceIdRecordingsRecordingIdTranscriptionRuns:
+  name: startTranscriptionRun
+  summary: Запускает транскрибацию аудиозаписи.
+GetWorkspacesWorkspaceIdTranscriptionRuns:
+  name: listTranscriptionRuns
+  summary: Возвращает страницу запусков транскрибации.
+GetWorkspacesWorkspaceIdTranscriptionRunsRunId:
+  name: getTranscriptionRun
+  summary: Возвращает запуск транскрибации по идентификатору.
+GetWorkspacesWorkspaceIdRecordingsRecordingIdTranscript:
+  name: getRecordingTranscript
+  summary: Возвращает текст расшифровки аудиозаписи.
+GetWorkspacesWorkspaceIdTranscriptionRunsRunIdTranscript:
+  name: getTranscript
+  summary: Возвращает текст расшифровки указанного запуска.
+GetWorkspacesWorkspaceIdTranscriptionRunsRunIdTranscriptExport:
+  name: exportTranscript
+  summary: Возвращает поток файла с текстом расшифровки.
+PostWorkspacesWorkspaceIdTranscriptionRunsRunIdRetry:
+  name: retryTranscriptionRun
+  summary: Создаёт повторную попытку транскрибации.
+PostWorkspacesWorkspaceIdTranscriptionRunsRunIdCancel:
+  name: cancelTranscriptionRun
+  summary: Отменяет запуск транскрибации.
+PostWorkspacesWorkspaceIdTranscriptionRunsRunIdAnnul:
+  name: annulTranscriptionRun
+  summary: Аннулирует запуск транскрибации.
+GetWorkspacesWorkspaceIdAnalysisCriteria:
+  name: searchAnalysisCriteria
+  summary: Ищет критерии анализа в пространстве.
+GetWorkspacesWorkspaceIdAnalysisScenarios:
+  name: listAnalysisScenarios
+  summary: Возвращает страницу сценариев анализа.
+GetWorkspacesWorkspaceIdAnalysisScenariosScenarioId:
+  name: getAnalysisScenario
+  summary: Возвращает сценарий анализа.
+PostWorkspacesWorkspaceIdAnalysisScenariosScenarioIdActivation:
+  name: setAnalysisScenarioActive
+  summary: Устанавливает состояние активности сценария анализа.
+PostWorkspacesWorkspaceIdAnalysisScenariosScenarioIdExecutions:
+  name: startAnalysisScenarioExecution
+  summary: Запускает обработку записей по сценарию анализа.
+GetWorkspacesWorkspaceIdAnalysisScenariosScenarioIdExecutions:
+  name: listAnalysisScenarioExecutions
+  summary: Возвращает страницу запусков сценария анализа.
+PostWorkspacesWorkspaceIdRecordingsRecordingIdAnalysisRuns:
+  name: startAnalysisRun
+  summary: Запускает анализ аудиозаписи.
+GetWorkspacesWorkspaceIdAnalysisRuns:
+  name: listAnalysisRuns
+  summary: Возвращает страницу запусков анализа.
+GetWorkspacesWorkspaceIdAnalysisRunsRunId:
+  name: getAnalysisRun
+  summary: Возвращает подробности запуска анализа.
+GetWorkspacesWorkspaceIdAnalysisResultsResultId:
+  name: getAnalysisResult
+  summary: Возвращает результат анализа по идентификатору результата.
+PostWorkspacesWorkspaceIdAnalysisRunsRunIdRetry:
+  name: retryAnalysisRun
+  summary: Создаёт повторную попытку анализа.
+PostWorkspacesWorkspaceIdAnalysisRunsRunIdAnnul:
+  name: annulAnalysisRun
+  summary: Аннулирует запуск анализа.
+PostWorkspacesWorkspaceIdAnalysisRunsRunIdCancel:
+  name: cancelAnalysisRun
+  summary: Отменяет запуск анализа.
+GetWorkspacesWorkspaceIdRecordingsRecordingIdAnalysisResultsAnalysisRunId:
+  name: getRecordingAnalysisResult
+  summary: Возвращает результат указанного запуска для аудиозаписи.
+GetWorkspacesWorkspaceIdAnalysisResults:
+  name: listAnalysisResults
+  summary: Возвращает страницу результатов анализа.
+GetWorkspacesWorkspaceIdAnalysisCriterionTemplates:
+  name: listAnalysisCriterionTemplates
+  summary: Возвращает каталог шаблонов критериев анализа.
+GetWorkspacesWorkspaceIdAnalysisCriterionTemplatesTemplateIdVersionsVersion:
+  name: getAnalysisCriterionTemplateVersion
+  summary: Возвращает указанную редакцию шаблона критерия анализа.
