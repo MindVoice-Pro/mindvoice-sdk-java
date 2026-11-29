@@ -1,0 +1,75 @@
+name: Публикация Java SDK в Maven Central
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-central-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Проверка и публикация релиза
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: maven-central
+      url: https://central.sonatype.com/
+    steps:
+      - name: Получить исходники релиза
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Настроить Java 17 и сервер Central Portal
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          server-id: central
+          server-username-env-var: MAVEN_CENTRAL_USERNAME
+          server-password-env-var: MAVEN_CENTRAL_PASSWORD
+
+      - name: Сверить тег релиза с версией SDK
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from xml.etree import ElementTree
+
+          # Версия стабильного Maven-релиза должна совпадать с тегом GitHub Release.
+          pom = ElementTree.parse("pom.xml")
+          version = pom.findtext("{http://maven.apache.org/POM/4.0.0}version", "").strip()
+          release_version = r"(?:0|[1-9][0-9]*)"
+          if not re.fullmatch(release_version + (r"\." + release_version) * 2, version):
+              raise SystemExit("Для публикации укажите в pom.xml версию X.Y.Z.")
+          if os.environ["RELEASE_TAG"] != f"v{version}":
+              raise SystemExit(f"Тег GitHub Release должен совпадать с версией SDK: v{version}.")
+          PY
+
+      - name: Запустить тесты SDK
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+      - name: Подписать и опубликовать в Maven Central
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          # Проверяем наличие настроек, не выводя их значения.
+          for variable in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE; do
+            if [[ -z "${!variable}" ]]; then
+              echo "::error::В окружении maven-central отсутствует секрет $variable."
+              exit 1
+            fi
+          done
+          mvn --batch-mode --no-transfer-progress -Pcentral-release -DskipTests deploy

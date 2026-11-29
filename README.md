@@ -7,24 +7,21 @@
 [Портал разработчиков](https://developer.mindvoice.pro/) ·
 [Справочник API](https://developer.mindvoice.pro/api-reference/)
 
-## Установка
+## Установка из Maven Central
 
-Требуется **Java 17 или новее**. Запустите сборку из каталога SDK.
-
-```bash
-mvn clean install
-```
-
-Команда соберёт JAR и установит его в локальный репозиторий Maven. Затем
-добавьте зависимость в `pom.xml` приложения.
+Требуется **Java 17 или новее**. Добавьте зависимость в секцию
+`<dependencies>` файла `pom.xml` вашего приложения.
 
 ```xml
 <dependency>
     <groupId>pro.mindvoice</groupId>
     <artifactId>mindvoice-sdk</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
+
+Запустите `mvn compile` из каталога приложения. Maven загрузит SDK и его
+зависимости из Maven Central. [MindVoice SDK 0.1.0 в Maven Central](https://central.sonatype.com/artifact/pro.mindvoice/mindvoice-sdk/0.1.0)
 
 Клиент и параметры операций находятся в пакете `pro.mindvoice.sdk`,
 модели запросов и ответов — в `pro.mindvoice.sdk.model`.
@@ -208,3 +205,44 @@ mvn clean verify
 `--spec /path/to/openapi.yaml`. Генератор проверяет совместимость
 потоковой загрузки и форматов экспорта с реализацией SDK. После генерации
 проверьте изменения в методах и моделях.
+
+## Публикация в Maven Central
+
+GitHub Actions публикует `pro.mindvoice:mindvoice-sdk` при выходе стабильного
+GitHub Release. Задача сверяет тег с версией в `pom.xml`, запускает тесты,
+собирает JAR, исходники и Javadoc, подписывает их вместе с POM и ждёт
+статуса `PUBLISHED` в Central Portal. SDK распространяется по [Apache License 2.0](LICENSE).
+
+### Однократная настройка
+
+1. Подтвердите namespace `pro.mindvoice` в Central Portal через DNS домена
+   `mindvoice.pro`. От имени пользователя с доступом к namespace создайте
+   токен публикации. [Регистрация namespace](https://central.sonatype.org/register/namespace/) ·
+   [Токен публикации](https://central.sonatype.org/publish/generate-portal-token/)
+2. Подготовьте защищённый паролем OpenPGP-ключ для подписи релизов и отправьте
+   его публичную часть на поддерживаемый сервер ключей, например
+   `keyserver.ubuntu.com`. Для секрета подписи нужен закрытый ключ в формате
+   ASCII Armor, полученный через `gpg --armor --export-secret-keys <fingerprint>`.
+   [Требования к ключам OpenPGP](https://central.sonatype.org/publish/requirements/gpg/)
+3. В настройках GitHub-репозитория создайте окружение `maven-central`
+   и добавьте в него секреты из таблицы. [Настройки окружений репозитория](https://github.com/MindVoice-Pro/mindvoice-sdk-java/settings/environments)
+
+| Секрет | Значение |
+| --- | --- |
+| `MAVEN_CENTRAL_USERNAME` | Имя пользователя, выданное вместе с токеном Central Portal |
+| `MAVEN_CENTRAL_PASSWORD` | Пароль токена Central Portal |
+| `MAVEN_GPG_KEY` | Закрытый OpenPGP-ключ в формате ASCII Armor |
+| `MAVEN_GPG_PASSPHRASE` | Пароль закрытого ключа |
+
+### Выпуск версии
+
+1. Установите релизную версию в `pom.xml`, например `0.1.0`, и включите
+   изменение в коммит релиза.
+2. Опубликуйте обычный GitHub Release с соответствующим тегом `v0.1.0` на этом
+   коммите. Задача публикации запускается для стабильных версий формата `X.Y.Z`.
+3. Проверьте результат задачи в GitHub Actions. Если она завершилась после
+   загрузки пакета, проверьте статус в Central Portal перед повторным запуском.
+   [Развёртывания Central Portal](https://central.sonatype.com/publishing/deployments)
+
+Каждая опубликованная версия Maven Central неизменяема. Исправления выпускайте
+следующей версией. [Правила версий Maven Central](https://central.sonatype.org/publish/requirements/immutability/)
