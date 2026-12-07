@@ -21,10 +21,11 @@ import java.util.regex.Pattern;
  * @param recordedAt фактическое время начала записи либо null
  * @param retentionDays срок хранения в днях либо null
  * @param checkDuplicates решение о проверке дубликатов либо null для настройки сервера
+ * @param description описание записи в обычном тексте или Markdown либо null
  */
 public record UploadRecordingInput(BodyPublisher file, String filename, String contentType,
                                    Map<String, ?> metadata, OffsetDateTime recordedAt,
-                                   Integer retentionDays, Boolean checkDuplicates) {
+                                   Integer retentionDays, Boolean checkDuplicates, String description) {
     private static final String TOKEN = "[A-Za-z0-9!#$%&'*+.^_`|~-]+";
     private static final Pattern MIME_TYPE = Pattern.compile(TOKEN + "/" + TOKEN
             + "(?: *; *" + TOKEN + "=(?:" + TOKEN + "|\"(?:[^\"\\\\]|\\\\.)*\"))*");
@@ -39,6 +40,13 @@ public record UploadRecordingInput(BodyPublisher file, String filename, String c
                 || !MIME_TYPE.matcher(contentType).matches()) {
             throw new IllegalArgumentException("Укажите MIME-тип аудио, например audio/mpeg.");
         }
+    }
+
+    /** Создаёт запрос загрузки без описания записи. */
+    public UploadRecordingInput(BodyPublisher file, String filename, String contentType,
+                                Map<String, ?> metadata, OffsetDateTime recordedAt,
+                                Integer retentionDays, Boolean checkDuplicates) {
+        this(file, filename, contentType, metadata, recordedAt, retentionDays, checkDuplicates, null);
     }
 
     /** Подготавливает локальный файл для потоковой отправки средствами HTTP-клиента. */

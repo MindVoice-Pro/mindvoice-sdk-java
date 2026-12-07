@@ -85,7 +85,10 @@ final class Transport {
         String boundary = UUID.randomUUID().toString();
         StringBuilder prefix = new StringBuilder();
 
-        // Служебные части малы, файл отправляется отдельным издателем тела запроса.
+        // Собираем текстовые поля отдельно от потокового содержимого файла.
+        if (input.description() != null) {
+            part(prefix, boundary, "description", null, input.description());
+        }
         if (input.metadata() != null) {
             part(prefix, boundary, "metadata", APPLICATION_JSON, JSON.writeValueAsString(input.metadata()));
         }

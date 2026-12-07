@@ -13,7 +13,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param prompt Инструкция модели.
  * @param criterionId Постоянный идентификатор критерия Workspace в формате crit-UUID.
  * @param criterionVersion Неизменяемая версия определения критерия.
- * @param criterionCode Код критерия на момент сохранения конфигурации.
+ * @param criterionCode Символьный код критерия. Для нового кода требуется от 1 до 64 символов: строчные a-z, цифры и _. Неизменённый код сохранённого критерия сверяется с его идентификатором.
+ * @param enabled Участвует ли критерий в анализе этого сценария. При отсутствии поля критерий включён.
  * @param required Обязательность ответа.
  * @param flagWhen Значение булевого ответа, означающее отклонение.
  * @param severity Важность отклонения. Значения: none, low, medium, high.
@@ -33,6 +34,7 @@ public record AnalysisQuestion(
         @JsonProperty("criterion_id") String criterionId,
         @JsonProperty("criterion_version") Long criterionVersion,
         @JsonProperty("criterion_code") String criterionCode,
+        @JsonProperty("enabled") Boolean enabled,
         @JsonProperty("required") Boolean required,
         @JsonProperty("flag_when") Boolean flagWhen,
         @JsonProperty("severity") String severity,
@@ -44,4 +46,9 @@ public record AnalysisQuestion(
         @JsonProperty("group_id") String groupId,
         @JsonProperty("weight") Long weight,
         @JsonProperty("additional_prompt") String additionalPrompt
-) {}
+) {
+    /** Создаёт модель без добавленных необязательных полей. */
+    public AnalysisQuestion(String title, String type, String prompt, String criterionId, Long criterionVersion, String criterionCode, Boolean required, Boolean flagWhen, String severity, List<QuestionOption> options, String selectionMode, Boolean allowNoAnswer, String id, String analyticsAction, String groupId, Long weight, String additionalPrompt) {
+        this(title, type, prompt, criterionId, criterionVersion, criterionCode, null, required, flagWhen, severity, options, selectionMode, allowNoAnswer, id, analyticsAction, groupId, weight, additionalPrompt);
+    }
+}

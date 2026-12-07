@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param uploadedFrom Нижняя граница даты загрузки.
  * @param uploadedTo Верхняя граница загрузки; календарная дата включает весь день.
  * @param status Допустимые состояния.
- * @param source Источники загрузки.
+ * @param source Источники загрузки. Scenario выбирает все сценарии хранилища.
  * @param search Поиск имени записи.
  * @param fileId Идентификатор записи.
  * @param durationFrom Минимум длительности, секунды.

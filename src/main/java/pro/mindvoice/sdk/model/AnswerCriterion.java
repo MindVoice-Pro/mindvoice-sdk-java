@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param severity Важность отклонения. Значения: none, low, medium, high.
  * @param criterionId Постоянный идентификатор критерия Workspace в формате crit-UUID.
  * @param criterionVersion Неизменяемая версия определения критерия.
- * @param criterionCode Код критерия на момент сохранения конфигурации.
+ * @param criterionCode Символьный код критерия. Для нового кода требуется от 1 до 64 символов: строчные a-z, цифры и _. Неизменённый код сохранённого критерия сверяется с его идентификатором.
  * @param flagWhen Булево значение, означающее отклонение.
  * @param options Варианты ответа из сохранённой версии сценария запуска.
  * @param groupId ID группы в этом сценарии; null для критерия без группы.
