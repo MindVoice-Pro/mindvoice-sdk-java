@@ -85,16 +85,24 @@ String recordingId = client.uploadRecording(workspaceId, upload).recording().id(
 ```
 
 Через конструктор `UploadRecordingInput` можно дополнительно передать
-метаданные, время начала записи, срок хранения и флаг проверки дубликатов.
+метаданные, время начала записи, срок хранения, флаг проверки дубликатов
+и описание записи последним аргументом.
 Ключи верхнего уровня метаданных должны соответствовать `[a-z0-9_]{1,64}`.
 
 Для импорта передайте прямую ссылку на файл, доступную MindVoice.
 
 ```java
 var source = new pro.mindvoice.sdk.model.RecordingImportFile(audioUrl);
-var imported = client.importRecording(workspaceId, new pro.mindvoice.sdk.model.RecordingImport(source));
+var input = new pro.mindvoice.sdk.model.RecordingImport(
+        source, "Звонок по заявке клиента", null, null, null, null);
+var imported = client.importRecording(workspaceId, input);
 String recordingId = imported.recording().id();
 ```
+
+Описание принимает обычный текст или Markdown до 1 048 576 байт в UTF-8.
+Сохранённое значение доступно через `recording().description()`.
+Чтобы выбрать записи из сценариев хранилища, передайте в `listRecordings`
+параметры `new ListRecordingsParams().source(java.util.List.of("Scenario"))`.
 
 Проверяйте `getRecording(workspaceId, recordingId).recording().processing().status()`
 с паузой между запросами. Статус `completed` означает, что аудио подготовлено.

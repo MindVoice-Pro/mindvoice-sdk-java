@@ -29,6 +29,14 @@ JAVA_TYPES = {
     "Map": "java.util.Map",
 }
 
+# Сохраняем сигнатуры конструкторов, опубликованные до добавления этих полей.
+PREVIOUS_CONSTRUCTOR_FIELDS = {
+    "AnalysisQuestion": {"enabled"},
+    "AnalysisQuestionInput": {"enabled"},
+    "RecordingImport": {"description"},
+    "RecordingItem": {"description"},
+}
+
 
 def quoted(value):
     """Экранирует значение строкового литерала Java."""
@@ -158,11 +166,23 @@ class Generator:
         properties = [f"        @JsonProperty({quoted(wire)}) {kind} {field}" for wire, field, kind, _ in components]
         lines.append(",\n".join(properties))
 
-        if name in self.input_refs and len(required) < len(components):
-            arguments = ", ".join(f"{kind} {field}" for wire, field, kind, _ in components if wire in required)
-            forwarded = ", ".join(field if wire in required else "null" for wire, field, _, _ in components)
-            lines.extend([") {", "    /** Создаёт запрос без необязательных полей. */",
-                          f"    public {name}({arguments}) {{", f"        this({forwarded});", "    }", "}"])
+        # Короткий конструктор запроса и прежняя полная сигнатура используют канонический конструктор.
+        fields = set(schema["properties"])
+        constructors = []
+        added_fields = PREVIOUS_CONSTRUCTOR_FIELDS.get(name, set())
+        if added_fields and added_fields <= fields and not added_fields & required:
+            constructors.append((fields - added_fields, "Создаёт модель без добавленных необязательных полей."))
+        if name in self.input_refs and required < fields and (not constructors or constructors[0][0] != required):
+            constructors.append((required, "Создаёт запрос без необязательных полей."))
+
+        if constructors:
+            lines.append(") {")
+            for included, comment in constructors:
+                arguments = ", ".join(f"{kind} {field}" for wire, field, kind, _ in components if wire in included)
+                forwarded = ", ".join(field if wire in included else "null" for wire, field, _, _ in components)
+                lines.extend([f"    /** {comment} */", f"    public {name}({arguments}) {{",
+                              f"        this({forwarded});", "    }", ""])
+            lines[-1] = "}"
         else:
             lines.append(") {}")
         used_imports = {"com.fasterxml.jackson.annotation.JsonProperty"} | imports(kind for _, _, kind, _ in components)
@@ -341,9 +361,10 @@ class Generator:
         """Сверяет поля, которые вручную сериализует потоковый multipart-транспорт."""
         form = self.reference(schema)[1]
         props = form["properties"]
-        expected = {"file", "metadata", "recorded_at", "retention_days", "check_duplicates"}
+        expected = {"file", "description", "metadata", "recorded_at", "retention_days", "check_duplicates"}
         if (method != "post" or result != "RecordingItemResponse" or set(props) != expected
                 or set(form["required"]) != {"file"} or props["file"].get("format") != "binary"
+                or self.java_type(props["description"]) != "String"
                 or self.java_type(props["metadata"]) != "Map<String, JsonNode>"
                 or self.reference(props["recorded_at"])[1].get("format") != "date-time"
                 or self.java_type(props["retention_days"]) != "Integer"

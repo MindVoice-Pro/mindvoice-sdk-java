@@ -104,7 +104,7 @@ class ClientTest {
         });
         var params = new ListRecordingsParams().pageSize(25).offset(0)
                 .search("звонок + #/&").onlyWithoutTranscription(false).status(List.of("completed", "failed"))
-                .channels(List.of("3+")).metadataFilters(List.of(
+                .source(List.of("Scenario", "API")).channels(List.of("3+")).metadataFilters(List.of(
                         new MetadataFilter("opt_in", "equals", BooleanNode.FALSE, null)));
 
         var page = client.listRecordings("ws/A?", params);
@@ -114,7 +114,8 @@ class ClientTest {
         List<String> pairs = Arrays.stream(uri.getRawQuery().split("&"))
                 .map(value -> URLDecoder.decode(value, UTF_8)).toList();
         assertTrue(pairs.containsAll(List.of("page_size=25", "offset=0", "search=звонок + #/&",
-                "only_without_transcription=false", "status=completed", "status=failed", "channels=3+")));
+                "only_without_transcription=false", "status=completed", "status=failed", "channels=3+",
+                "source=Scenario", "source=API")));
         String filter = pairs.stream().filter(value -> value.startsWith("metadata_filters=")).findFirst().orElseThrow();
         var json = Transport.JSON.readTree(filter.substring("metadata_filters=".length()));
         assertEquals("opt_in", json.get(0).get("field").asText());
@@ -132,22 +133,28 @@ class ClientTest {
     /** Проверяет HTTP-методы и тела импорта, редактирования и запуска обработки. */
     @Test
     void sendsTypedBodies() throws Exception {
+        String description = "## Звонок\n- Обсудили доставку";
         var request = new AtomicReference<CapturedRequest>();
         Client client = serve(exchange -> {
             request.set(CapturedRequest.read(exchange));
             reply(exchange, request.get().uri().getPath().endsWith("/import") ? 202 : 200,
                     """
-                    {"recording":{"id":"fl-1"},"run":{"id":"run-1"}}
+                    {"recording":{"id":"fl-1","description":"## Звонок\\n- Обсудили доставку"},"run":{"id":"run-1"}}
                     """);
         });
-        var input = new RecordingImport(new RecordingImportFile("https://example.test/file.mp3"),
+        var source = new RecordingImportFile("https://example.test/file.mp3");
+        assertNull(new RecordingImport(source, null, null, null, false).description());
+        var input = new RecordingImport(source, description,
                 Map.of("explicit_null", NullNode.getInstance()), null, null, false);
-        assertEquals("fl-1", client.importRecording("ws", input).recording().id());
+        var imported = client.importRecording("ws", input).recording();
+        assertEquals("fl-1", imported.id());
+        assertEquals(description, imported.description());
         assertEquals("/proxy/v1/workspaces/ws/recordings/import", request.get().uri().getPath());
         assertEquals("POST", request.get().method());
         assertEquals("application/json", request.get().contentType());
         var payload = Transport.JSON.readTree(request.get().body());
         assertEquals("https://example.test/file.mp3", payload.get("file").get("url").asText());
+        assertEquals(description, payload.get("description").asText());
         assertTrue(payload.get("metadata").get("explicit_null").isNull());
         assertFalse(payload.get("check_duplicates").asBoolean());
         assertFalse(payload.has("storage"));
@@ -168,6 +175,7 @@ class ClientTest {
     /** Проверяет ленивое открытие потока и кодирование частей multipart без повреждения байтов файла. */
     @Test
     void uploadsMultipart() throws Exception {
+        String description = "## Звонок\n- Обсудили доставку";
         var request = new AtomicReference<CapturedRequest>();
         Client client = serve(exchange -> {
             request.set(CapturedRequest.read(exchange));
@@ -181,7 +189,7 @@ class ClientTest {
             return new ByteArrayInputStream(audio);
         });
         var input = new UploadRecordingInput(file, "Звонок \"1\".mp3", "audio/mpeg",
-                Map.of("source", "звонок"), OffsetDateTime.parse("2026-11-29T11:00:00+03:00"), 3, false);
+                Map.of("source", "звонок"), OffsetDateTime.parse("2026-11-29T11:00:00+03:00"), 3, false, description);
         assertFalse(opened.get());
         assertEquals("fl-1", client.uploadRecording("ws", input).recording().id());
         assertTrue(opened.get());
@@ -194,6 +202,7 @@ class ClientTest {
         assertTrue(dataOffset > "Content-Type: audio/mpeg\r\n\r\n".length());
         String prefix = new String(captured.body(), 0, dataOffset, UTF_8);
         assertTrue(prefix.startsWith("--" + boundary + "\r\n"));
+        assertTrue(prefix.contains("name=\"description\"\r\n\r\n" + description + "\r\n"));
         assertTrue(prefix.contains("filename=\"Звонок \\\"1\\\".mp3\""));
         assertTrue(prefix.contains("name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n{\"source\":\"звонок\"}"));
         assertTrue(prefix.contains("name=\"recorded_at\"\r\n\r\n2026-11-29T11:00:00+03:00"));
