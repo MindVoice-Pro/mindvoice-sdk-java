@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>pro.mindvoice</groupId>
     <artifactId>mindvoice-sdk</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <name>MindVoice SDK для Java</name>
     <description>Клиент публичного API MindVoice с API-ключом Workspace.</description>
     <url>https://github.com/MindVoice-Pro/mindvoice-sdk-java</url>
