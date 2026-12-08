@@ -16,12 +16,12 @@
 <dependency>
     <groupId>pro.mindvoice</groupId>
     <artifactId>mindvoice-sdk</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
 </dependency>
 ```
 
 Запустите `mvn compile` из каталога приложения. Maven загрузит SDK и его
-зависимости из Maven Central. [MindVoice SDK 0.1.1 в Maven Central](https://central.sonatype.com/artifact/pro.mindvoice/mindvoice-sdk/0.1.1)
+зависимости из Maven Central. [MindVoice SDK 0.1.2 в Maven Central](https://central.sonatype.com/artifact/pro.mindvoice/mindvoice-sdk/0.1.2)
 
 Клиент и параметры операций находятся в пакете `pro.mindvoice.sdk`,
 модели запросов и ответов — в `pro.mindvoice.sdk.model`.

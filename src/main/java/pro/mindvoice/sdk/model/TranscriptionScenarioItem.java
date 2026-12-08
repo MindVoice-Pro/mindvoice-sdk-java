@@ -16,6 +16,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param audit Сведения о создании и изменении
  * @param statistics Сводные показатели
  * @param description Описание.
+ * @param trimNonSpeech Сокращать участки без речи перед отправкой в STT.
+ * @param vadSettings Параметры детектора и вырезания промежутков. Пропущенные поля получают значения по умолчанию.
  */
 public record TranscriptionScenarioItem(
         @JsonProperty("id") String id,
@@ -27,5 +29,12 @@ public record TranscriptionScenarioItem(
         @JsonProperty("trigger") TranscriptionScenarioItemTrigger trigger,
         @JsonProperty("audit") TranscriptionScenarioItemAudit audit,
         @JsonProperty("statistics") TranscriptionScenarioItemStatistics statistics,
-        @JsonProperty("description") String description
-) {}
+        @JsonProperty("description") String description,
+        @JsonProperty("trim_non_speech") Boolean trimNonSpeech,
+        @JsonProperty("vad_settings") VADSettings vadSettings
+) {
+    /** Создаёт модель без добавленных необязательных полей. */
+    public TranscriptionScenarioItem(String id, String name, String status, Boolean active, TranscriptionScenarioItemRecognition recognition, TranscriptionScenarioItemSummaryGeneration summaryGeneration, TranscriptionScenarioItemTrigger trigger, TranscriptionScenarioItemAudit audit, TranscriptionScenarioItemStatistics statistics, String description) {
+        this(id, name, status, active, recognition, summaryGeneration, trigger, audit, statistics, description, null, null);
+    }
+}

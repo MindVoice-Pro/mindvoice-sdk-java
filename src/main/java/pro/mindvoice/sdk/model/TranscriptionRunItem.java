@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param error Сведения об ошибке
  * @param result Результат выполнения
  * @param statistics Сводные показатели
+ * @param resultReason Причина завершения без текста. No speech означает отсутствие обнаруженной речи.
  */
 public record TranscriptionRunItem(
         @JsonProperty("id") String id,
@@ -25,5 +26,11 @@ public record TranscriptionRunItem(
         @JsonProperty("retry") TranscriptionRunItemRetry retry,
         @JsonProperty("error") TranscriptionRunItemError error,
         @JsonProperty("result") TranscriptionRunItemResult result,
-        @JsonProperty("statistics") TranscriptionRunItemStatistics statistics
-) {}
+        @JsonProperty("statistics") TranscriptionRunItemStatistics statistics,
+        @JsonProperty("result_reason") String resultReason
+) {
+    /** Создаёт модель без добавленных необязательных полей. */
+    public TranscriptionRunItem(String id, TranscriptionRunItemSource source, TranscriptionRunItemExecution execution, TranscriptionRunItemModel model, TranscriptionRunItemBilling billing, TranscriptionRunItemRetry retry, TranscriptionRunItemError error, TranscriptionRunItemResult result, TranscriptionRunItemStatistics statistics) {
+        this(id, source, execution, model, billing, retry, error, result, statistics, null);
+    }
+}
