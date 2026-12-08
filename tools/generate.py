@@ -37,6 +37,7 @@ PREVIOUS_CONSTRUCTOR_FIELDS = {
     "RecordingItem": {"description"},
     "TranscriptionRunItem": {"result_reason"},
     "TranscriptionScenarioItem": {"trim_non_speech", "vad_settings"},
+    "WorkspaceItem": {"avatar_url"},
 }
 
 

@@ -39,6 +39,7 @@ import pro.mindvoice.sdk.model.RecordingImport;
 import pro.mindvoice.sdk.model.RecordingImportFile;
 import pro.mindvoice.sdk.model.RecordingUpdate;
 import pro.mindvoice.sdk.model.TranscriptionRunCreate;
+import pro.mindvoice.sdk.model.WorkspaceItem;
 
 /** Проверяет клиент через локальный HTTP-сервер с управляемыми ответами. */
 @Timeout(10)
@@ -75,23 +76,34 @@ class ClientTest {
                 .httpClient(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.ALWAYS).build()).build());
     }
 
-    /** Проверяет Bearer, префикс URL и декодирование вложенной модели с неизвестным полем. */
+    /** Проверяет Bearer, префикс URL и декодирование аватара при наличии неизвестного поля. */
     @Test
     void listsWorkspaces() throws Exception {
         var request = new AtomicReference<CapturedRequest>();
         Client client = serve(exchange -> {
             request.set(CapturedRequest.read(exchange));
             reply(exchange, 200, """
-                    {"workspaces":[{"id":"ws-1","name":"Моё пространство","new_field":true}]}
+                    {"workspaces":[{"id":"ws-1","name":"Моё пространство",
+                    "avatar_url":"/v1/workspaces/ws-1/avatar?v=2","new_field":true}]}
                     """);
         });
 
         var workspace = client.listWorkspaces().workspaces().get(0);
         assertEquals("ws-1", workspace.id());
         assertEquals("Моё пространство", workspace.name());
+        assertEquals("/v1/workspaces/ws-1/avatar?v=2", workspace.avatarUrl());
         assertEquals("/proxy/v1/workspaces", request.get().uri().getRawPath());
         assertEquals("GET", request.get().method());
         assertEquals("Bearer " + KEY, request.get().authorization());
+    }
+
+    /** Проверяет прежний конструктор пространства без обязательного указания аватара. */
+    @Test
+    void createsWorkspaceItemWithPreviousConstructor() {
+        var workspace = new WorkspaceItem("ws-1", "Моё пространство", null, null, "Описание", "sub-1");
+        assertEquals("Описание", workspace.description());
+        assertEquals("sub-1", workspace.subscriberId());
+        assertNull(workspace.avatarUrl());
     }
 
     /** Проверяет кодирование сегментов, пустых строк, повторяющихся ключей и JSON-фильтров. */
